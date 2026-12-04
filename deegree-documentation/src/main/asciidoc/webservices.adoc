@@ -731,9 +731,9 @@ The _CsvFormat_ option has the following sub-options:
 |@encoding |0..1| String |Character encoding, e.g. `UTF-8` to use instead of the default of the Java Servlet container.
 |@columnHeaders |0..1 |String |Defines how headers are derived from property name. Allowed values: `auto`, `short`,
 `prefixed`, `long`. Defaults to `auto` which chooses the shortest unique header name list built from `long` namespace with local part, `prefixed` prefix with local part, or `short` only the local part of the property name.
-|@quoteCharacter |0..1 |String |Single character to be used as delimiter in output. Defaults to comma (`,`).
-|@escape |0..1 |String |Single sign to be used as delimiter in output.
-|@delimiter |0..1 |String |Single sign to be used as escape character. Default to double quote (`"`)
+|@quoteCharacter |0..1 |String |Single character to be used to quote fields in output. Defaults to double quote (`"`).
+|@escape |0..1 |String |Single character to be used as escape character in output. Not set by default.
+|@delimiter |0..1 |String |Single character to be used as field delimiter in output. Defaults to comma (`,`).
 |@instanceSeparator |0..1 |String |Text used when the property with multiple instances is joined. Defaults to the pipe sign with spaces around (`{vbar}`).
 |@recordSeparator |0..1 |String |Text to be used between records. Defaults to carriage return with line feed (`\r\n`).
 |@geometries |0..1 |Boolean |Defines if geometry columns should be included or not. Enabled by default.

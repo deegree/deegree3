@@ -621,7 +621,7 @@ Let's have a look at a couple of examples:
 ----
 <RequestOptions>
   <Parameter name='BGCOLOR'>#00ff00</Parameter>
-<RequestOptions>
+</RequestOptions>
 ----
 
 This means that all maps are requested with a background color of green,
@@ -702,11 +702,11 @@ Example containing configuration of custom _LegendGraphic_:
     <Style>
       <OriginalName>original_style_name</OriginalName> <!-- original name of the style -->
       <LegendGraphic>new_legendGraphic.png</LegendGraphic> <!-- reference to the legend graphic as local file -->
-    <Style>
+    </Style>
     <Style>
       <OriginalName>original_style_name2</OriginalName> <!-- original name of the style -->
       <LegendGraphic outputGetLegendGraphicUrl="true">https://example.com/new_legendGraphic.png</LegendGraphic> <!-- reference to the legend graphic as remote URL -->
-    <Style>
+    </Style>
   </Layer>
   <!-- more detailed options will follow here -->
 </RemoteWMSLayers>

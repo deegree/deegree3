@@ -27,7 +27,7 @@ The following table lists the available variables.
 |LOGGING_LEVEL_*
 |Defines the logging level (`TRACE` > `DEBUG` > `INFO` > `WARN` > `ERROR` > `OFF`) of a specific package or class.
 When using environment variables, only packages can be addressed, while individual classes can also be configured with
-system properties. E.g. `logging.level.org.deegree=DEBUG` / `LOGGIN_LEVEL_ORG_DEEGREE=DEBUG`
+system properties. E.g. `logging.level.org.deegree=DEBUG` / `LOGGING_LEVEL_ORG_DEEGREE=DEBUG`
 
 |logging.group.*
 |LOGGING_GROUP_*
