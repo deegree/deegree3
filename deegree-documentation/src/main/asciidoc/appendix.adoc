@@ -63,6 +63,8 @@ f
 
 |deegree.workspace.allow-font-loading |java.lang.Boolean |false |Allow font registration on workspace startup (disabled by default).
 
+|deegree.gml.parse.recognize-deprecated-types |java.lang.Boolean |false |When deegree reads application schemas the feature types, not in GML 3.2 namespace with at least one property derived from FeaturePropertyType, are ignored as feature collection. If set to true all feature types with at least one property derived from FeaturePropertyType are recognized as feature collection.
+
 |===
 
 === Interception points
@@ -95,8 +97,6 @@ This chapter is only intended as an entry point to make it easier to reach these
 |org.deegree.services.wms.controller.plugins.OutputFormatProvider |org.deegree.services.wms.controller.plugins.DefaultOutputFormatProvider |0..1
 
 |org.deegree.services.wms.controller.plugins.GetFeatureInfoProvider |org.deegree.services.wms.controller.plugins.DefaultGetFeatureInfoProvider |0..1
-
-|deegree.gml.parse.recognize-deprecated-types |java.lang.Boolean |false |When deegree reads application schemas the feature types, not in GML 3.2 namespace with at least one property derived from FeaturePropertyType, are ignored as feature collection. If set to true all feature types with at least one property derived from FeaturePropertyType are recognized as feature collection.
 
 |===
 
