@@ -73,11 +73,13 @@ import javax.xml.stream.XMLStreamWriter;
 
 import org.apache.axiom.util.base64.Base64EncodingStringBufferOutputStream;
 import org.deegree.commons.ows.exception.OWSException;
+import org.deegree.commons.tom.gml.property.PropertyType;
 import org.deegree.commons.tom.ows.Version;
 import org.deegree.commons.utils.URITranslator;
 import org.deegree.feature.persistence.FeatureStore;
 import org.deegree.feature.types.AppSchema;
 import org.deegree.feature.types.FeatureType;
+import org.deegree.feature.types.property.FeaturePropertyType;
 import org.deegree.gml.GMLVersion;
 import org.deegree.gml.schema.GMLAppSchemaWriter;
 import org.deegree.gml.schema.GMLSchemaInfoSet;
@@ -287,13 +289,96 @@ public class GmlDescribeFeatureTypeHandler extends AbstractGmlRequestHandler {
 		Map<String, String> prefixToNs = storeManager.getPrefixToNs();
 		GMLAppSchemaWriter exporter = new GMLAppSchemaWriter(version, targetNs, importMap, prefixToNs);
 
+		List<FeatureType> fts = getFeatureTypesToExport(request, targetNs, storeManager);
+		exporter.export(writer, fts);
+	}
+
+	/**
+	 * Determines the feature types that are exported into the schema response.
+	 * <p>
+	 * If the request names feature types explicitly, only these feature types and the
+	 * feature types they depend on are exported. Otherwise, all feature types in the
+	 * target namespace are exported.
+	 * </p>
+	 * @param request never <code>null</code>
+	 * @param targetNs namespace of the generated schema document, never <code>null</code>
+	 * @param storeManager never <code>null</code>
+	 * @return feature types to be exported, never <code>null</code>
+	 */
+	static List<FeatureType> getFeatureTypesToExport(DescribeFeatureType request, String targetNs,
+			WfsFeatureStoreManager storeManager) {
+		QName[] typeNames = request.getTypeNames();
+		if (typeNames != null && typeNames.length > 0) {
+			List<FeatureType> requestedFts = collectRequestedFeatureTypes(typeNames, targetNs, storeManager);
+			if (!requestedFts.isEmpty()) {
+				return requestedFts;
+			}
+		}
 		List<FeatureType> fts = new ArrayList<FeatureType>();
 		for (FeatureStore fs : storeManager.getStores()) {
 			for (FeatureType ft : fs.getSchema().getFeatureTypes(targetNs, true, true)) {
 				fts.add(ft);
 			}
 		}
-		exporter.export(writer, fts);
+		return fts;
+	}
+
+	/**
+	 * Collects the requested feature types together with the feature types they depend
+	 * on.
+	 * <p>
+	 * Dependencies are abstract super types and feature types referenced by feature typed
+	 * properties, as both are needed to generate a valid schema document. Feature types
+	 * that are not part of the target namespace are skipped, they are imported instead.
+	 * </p>
+	 * @param typeNames requested feature type names, never <code>null</code>
+	 * @param targetNs namespace of the generated schema document, never <code>null</code>
+	 * @param storeManager used to look up the feature types, never <code>null</code>
+	 * @return requested feature types and their dependencies, never <code>null</code>
+	 */
+	static List<FeatureType> collectRequestedFeatureTypes(QName[] typeNames, String targetNs,
+			WfsFeatureStoreManager storeManager) {
+		List<FeatureType> fts = new ArrayList<FeatureType>();
+		Set<QName> visited = new HashSet<QName>();
+		for (QName typeName : typeNames) {
+			FeatureType ft = storeManager.lookupFeatureType(typeName);
+			if (ft != null) {
+				addFeatureTypeWithDependencies(ft, targetNs, storeManager, visited, fts);
+			}
+		}
+		return fts;
+	}
+
+	private static void addFeatureTypeWithDependencies(FeatureType ft, String targetNs,
+			WfsFeatureStoreManager storeManager, Set<QName> visited, List<FeatureType> fts) {
+		if (!visited.add(ft.getName())) {
+			return;
+		}
+		if (targetNs.equals(ft.getName().getNamespaceURI())) {
+			fts.add(ft);
+		}
+		AppSchema schema = ft.getSchema();
+		if (schema != null) {
+			FeatureType parentFt = schema.getParent(ft);
+			if (parentFt != null) {
+				addFeatureTypeWithDependencies(parentFt, targetNs, storeManager, visited, fts);
+			}
+		}
+		List<PropertyType> propertyDecls = ft.getPropertyDeclarations();
+		if (propertyDecls == null) {
+			return;
+		}
+		for (PropertyType pt : propertyDecls) {
+			if (pt instanceof FeaturePropertyType) {
+				QName referencedFtName = ((FeaturePropertyType) pt).getFTName();
+				if (referencedFtName != null) {
+					FeatureType referencedFt = storeManager.lookupFeatureType(referencedFtName);
+					if (referencedFt != null) {
+						addFeatureTypeWithDependencies(referencedFt, targetNs, storeManager, visited, fts);
+					}
+				}
+			}
+		}
 	}
 
 	/**
