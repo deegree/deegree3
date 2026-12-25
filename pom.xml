@@ -1207,7 +1207,7 @@
     <antlr.version>3.5.3</antlr.version>
     <antlr4.version>4.13.2</antlr4.version>
     <oracle.version>23.4.0.24.05</oracle.version>
-    <logback.version>1.6.8</logback.version>
+    <logback.version>1.6.10</logback.version>
     <slf4j.version>2.0.20</slf4j.version>
     <spring-boot.version>4.0.9</spring-boot.version>
     <batik.version>1.20</batik.version>
